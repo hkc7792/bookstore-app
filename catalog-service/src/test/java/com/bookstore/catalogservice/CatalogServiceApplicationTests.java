@@ -1,10 +1,9 @@
 package com.bookstore.catalogservice;
 
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-
-import java.util.TimeZone;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -15,7 +14,5 @@ class CatalogServiceApplicationTests {
     }
 
     @Test
-    void contextLoads() {
-    }
-
+    void contextLoads() {}
 }
