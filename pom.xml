@@ -41,13 +41,46 @@
                 <plugin>
                     <groupId>io.github.git-commit-id</groupId>
                     <artifactId>git-commit-id-maven-plugin</artifactId>
-                    <version>9.0.2</version>
+                    <version>10.0.1</version>
                     <executions>
                         <execution>
+                            <id>get-the-git-infos</id>
                             <goals>
                                 <goal>revision</goal>
                             </goals>
                             <phase>initialize</phase>
+                        </execution>
+                    </executions>
+                    <configuration>
+                        <dotGitDirectory>${maven.multiModuleProjectDirectory}/.git</dotGitDirectory>
+                        <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                        <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                        <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                        <commitIdGenerationMode>full</commitIdGenerationMode>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>com.diffplug.spotless</groupId>
+                    <artifactId>spotless-maven-plugin</artifactId>
+                    <version>3.12.0</version>
+                    <configuration>
+                        <java>
+                            <palantirJavaFormat>
+                                <version>2.103.0</version>
+                                <formatJavadoc>true</formatJavadoc>
+                            </palantirJavaFormat>
+                            <removeUnusedImports />
+                            <importOrder />
+                            <trimTrailingWhitespace />
+                            <endWithNewline />
+                        </java>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                            <phase>verify</phase>
                         </execution>
                     </executions>
                 </plugin>
