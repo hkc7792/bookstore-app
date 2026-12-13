@@ -44,11 +44,11 @@ jobs:
       # Step 1: Clones your repository code onto the runner VM.
       # Also fetches the .git folder so git-commit-id-maven-plugin can generate git.properties.
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Step 2: Installs and configures Java 21 (Amazon Corretto) on the runner
       - name: Set up JDK 21 (Amazon Corretto)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'corretto' # Matches your local Amazon Corretto 21 JDK
