@@ -1,0 +1,63 @@
+# Display name of the workflow shown under the "Actions" tab on GitHub
+name: Catalog Service CI
+
+# Defines WHEN this workflow should automatically trigger
+on:
+  # Trigger 1: Runs when you push commits directly to the specified branches
+  push:
+    branches:
+      - 'main'
+      - 'develop*'
+      - 'feature/**' # Triggers automatically when you push to any feature branch
+    # Path filter: In a multi-module repo, only run this pipeline if files
+    # relevant to catalog-service changed (saves CI minutes when editing other services)
+    paths:
+      - 'catalog-service/**'
+      - 'pom.xml'
+      - '.github/workflows/catalog-service.yml'
+
+  # Trigger 2: Runs when someone opens or updates a Pull Request targeting these branches
+  pull_request:
+    branches:
+      - 'main'
+      - 'develop*'
+      - 'feature/**'# Triggers automatically when you open a PR targeting any feature branch
+    paths:
+      - 'catalog-service/**'
+      - 'pom.xml'
+      - '.github/workflows/catalog-service.yml'
+
+# A workflow is made of one or more "jobs" that run in parallel by default
+jobs:
+  # Job ID (internal identifier for this job)
+  build-and-test:
+    # Human-readable job name shown in the GitHub Actions UI
+    name: Build & Verify Catalog Service
+
+    # Provisions a fresh Ubuntu Linux virtual machine for this job.
+    # Bonus: GitHub's ubuntu-latest image comes with Docker pre-installed and running,
+    # so Testcontainers (PostgreSQL) works automatically without extra setup.
+    runs-on: ubuntu-latest
+
+    # Sequential tasks executed on the Ubuntu runner VM
+    steps:
+      # Step 1: Clones your repository code onto the runner VM.
+      # Also fetches the .git folder so git-commit-id-maven-plugin can generate git.properties.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Installs and configures Java 21 (Amazon Corretto) on the runner
+      - name: Set up JDK 21 (Amazon Corretto)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'corretto' # Matches your local Amazon Corretto 21 JDK
+          cache: 'maven'           # Caches ~/.m2/repository across runs for faster builds
+
+      # Step 3: Runs the full Maven verification lifecycle for catalog-service
+      # -B                 : Batch (non-interactive) mode; hides noisy download progress bars
+      # verify             : Compiles code -> runs JUnit + Testcontainers tests -> packages JAR -> runs spotless:check
+      # -pl catalog-service: Targets only the catalog-service module (--projects)
+      # -am                : Also builds the root parent POM that catalog-service depends on (--also-make)
+      - name: Build, Format Check & Run Tests
+        run: ./mvnw -B verify -pl catalog-service -am
