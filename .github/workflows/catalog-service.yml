@@ -60,4 +60,6 @@ jobs:
       # -pl catalog-service: Targets only the catalog-service module (--projects)
       # -am                : Also builds the root parent POM that catalog-service depends on (--also-make)
       - name: Build, Format Check & Run Tests
-        run: ./mvnw -B verify -pl catalog-service -am
+        run: |
+           chmod +x ./mvnw
+           ./mvnw -B verify -pl catalog-service -am
