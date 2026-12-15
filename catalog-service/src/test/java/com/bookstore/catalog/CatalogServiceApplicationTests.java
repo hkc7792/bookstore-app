@@ -1,4 +1,4 @@
-package com.bookstore.catalogservice;
+package com.bookstore.catalog;
 
 import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
