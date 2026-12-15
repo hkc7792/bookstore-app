@@ -5,16 +5,17 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.bookstore.catalog.config.ApplicationProperties;
 import com.bookstore.catalog.domain.model.dto.PagedResult;
 import com.bookstore.catalog.domain.model.dto.Product;
 import com.bookstore.catalog.domain.model.entity.ProductEntity;
 import com.bookstore.catalog.domain.repository.ProductRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
@@ -28,8 +29,12 @@ class ProductServiceTests {
     @Mock
     private ProductRepository productRepository;
 
-    @InjectMocks
     private ProductService productService;
+
+    @BeforeEach
+    void setUp() {
+        productService = new ProductService(productRepository, new ApplicationProperties(10));
+    }
 
     @Test
     void shouldMapPageAndNormalizeNonPositivePageNumbersToFirstPage() {

@@ -1,5 +1,6 @@
 package com.bookstore.catalog.domain.service;
 
+import com.bookstore.catalog.config.ApplicationProperties;
 import com.bookstore.catalog.domain.model.dto.PagedResult;
 import com.bookstore.catalog.domain.model.dto.Product;
 import com.bookstore.catalog.domain.model.entity.ProductEntity;
@@ -17,16 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ProductService {
 
-    private static final int DEFAULT_PAGE_SIZE = 10;
-    private final String PRODUCT_NAME = "name";
+    private static final String PRODUCT_NAME = "name";
 
     private final ProductRepository productRepository;
+    private final ApplicationProperties appProps;
 
     /** Returns a 1-based paginated list of products sorted by name. */
     public PagedResult<Product> getProducts(int pageNo) {
         Sort sort = Sort.by(PRODUCT_NAME).ascending();
         int zeroBasedPage = pageNo <= 1 ? 0 : pageNo - 1;
-        Pageable pageable = PageRequest.of(zeroBasedPage, DEFAULT_PAGE_SIZE, sort);
+        Pageable pageable = PageRequest.of(zeroBasedPage, appProps.pageSize(), sort);
         Page<Product> productsPage = productRepository.findAll(pageable).map(ProductService::toProduct);
 
         return new PagedResult<>(
