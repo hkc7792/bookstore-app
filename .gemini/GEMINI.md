@@ -30,6 +30,8 @@ bookstore-app/
         ├── main/
         │   ├── java/com/bookstore/catalog/
         │   │   ├── CatalogServiceApplication.java
+        │   │   ├── config/
+        │   │   │   └── ApplicationProperties.java  # @ConfigurationProperties(prefix = "catalog")
         │   │   ├── domain/
         │   │   │   ├── model/
         │   │   │   │   ├── dto/           # Product, PagedResult<T> records
@@ -81,6 +83,8 @@ bookstore-app/
   - `spring.jpa.open-in-view: false`
   - `spring.jpa.hibernate.ddl-auto: validate` — Hibernate only validates schema; **all schema changes must be added as Flyway migrations** under `catalog-service/src/main/resources/db/migration/`.
 - **Actuator**: Exposes `health`, `info`, `metrics`, `prometheus` with `management.info.git.mode: full`.
+- **Catalog Properties** (`ApplicationProperties` via `@ConfigurationPropertiesScan` on `CatalogServiceApplication`):
+  - `catalog.page-size` (`CATALOG_PAGE_SIZE`, default `10`, validated `@Min(1)`).
 
 ### Database Schema & Seed Data
 - **Local Docker Compose** (`deployment/docker-compose/infra.yml`, project `bookstore-infra`):
@@ -156,7 +160,7 @@ Use `.\mvnw.cmd` on Windows PowerShell or `./mvnw` on Linux/macOS/CI.
 
 ## Notes & Context Maintenance
 
-- **Base package & layering**: All `catalog-service` main and test sources reside under `com.bookstore.catalog`, organized into `domain.model.{dto,entity}`, `domain.repository`, `domain.service`, and `web.controllers`.
-- **API & Pagination**: `GET /api/products?page=1` (`ProductController.getProducts`) uses 1-based page numbers (default `1`, page size `10`, sorted ascending by `name`) and returns `PagedResult<Product>`.
+- **Base package & layering**: All `catalog-service` main and test sources reside under `com.bookstore.catalog`, organized into `config`, `domain.model.{dto,entity}`, `domain.repository`, `domain.service`, and `web.controllers`.
+- **API & Pagination**: `GET /api/products?page=1` (`ProductController.getProducts`) uses 1-based page numbers (default `1`, page size configured by `catalog.page-size` / `10`, sorted ascending by `name`) and returns `PagedResult<Product>`.
 - **Local-only / untracked files**: `.gitignore` ignores `**/target/`, `*.log`, `.idea/`, `.vscode/`, `.env*`, and `application-local.*`.
 - **Keep `.gemini/GEMINI.md` up to date**: Whenever important changes happen that impact repository context (e.g., new services/modules, package moves, new endpoints/layers, schema/Flyway changes, dependency/config updates, or build/test convention changes), update `.gemini/GEMINI.md` alongside those changes.
