@@ -1,0 +1,59 @@
+package com.bookstore.catalog.domain.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.bookstore.catalog.domain.model.dto.PagedResult;
+import com.bookstore.catalog.domain.model.dto.Product;
+import com.bookstore.catalog.domain.model.entity.ProductEntity;
+import com.bookstore.catalog.domain.repository.ProductRepository;
+import java.math.BigDecimal;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+@ExtendWith(MockitoExtension.class)
+class ProductServiceTests {
+
+    @Mock
+    private ProductRepository productRepository;
+
+    @InjectMocks
+    private ProductService productService;
+
+    @Test
+    void shouldMapPageAndNormalizeNonPositivePageNumbersToFirstPage() {
+        ProductEntity entity = new ProductEntity(
+                1L, "P100", "The Hunger Games", "Description", "https://example.com/p100.jpg", new BigDecimal("34.0"));
+        Pageable requestedPageable = PageRequest.of(0, 10, Sort.by("name").ascending());
+        when(productRepository.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(entity), requestedPageable, 15));
+
+        PagedResult<Product> result = productService.getProducts(0);
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(productRepository).findAll(pageableCaptor.capture());
+        assertThat(pageableCaptor.getValue().getPageNumber()).isZero();
+        assertThat(pageableCaptor.getValue().getPageSize()).isEqualTo(10);
+        assertThat(pageableCaptor.getValue().getSort())
+                .isEqualTo(Sort.by("name").ascending());
+
+        assertThat(result.data()).hasSize(1);
+        assertThat(result.data().getFirst().code()).isEqualTo("P100");
+        assertThat(result.pageNumber()).isEqualTo(1);
+        assertThat(result.totalElements()).isEqualTo(15);
+        assertThat(result.totalPages()).isEqualTo(2);
+        assertThat(result.isFirst()).isTrue();
+        assertThat(result.hasNext()).isTrue();
+    }
+}
