@@ -22,6 +22,9 @@ management:
         git:
             mode: full
 
+catalog:
+  page-size: ${CATALOG_PAGE_SIZE:10}
+
 
 
 
