@@ -46,14 +46,17 @@ bookstore-app/
         │           ├── V1__create_products_table.sql
         │           └── V2__add_books_data.sql
         └── test/
-            └── java/com/bookstore/catalog/
-                ├── CatalogServiceApplicationTests.java
-                ├── TestCatalogServiceApplication.java
-                ├── TestcontainersConfiguration.java
-                ├── domain/service/
-                │   └── ProductServiceTests.java
-                └── web/controllers/
-                    └── ProductControllerTests.java
+            ├── java/com/bookstore/catalog/
+            │   ├── AbstractIT.java
+            │   ├── CatalogServiceApplicationTests.java
+            │   ├── TestCatalogServiceApplication.java
+            │   ├── TestcontainersConfiguration.java
+            │   ├── domain/service/
+            │   │   └── ProductServiceTests.java
+            │   └── web/controllers/
+            │       └── ProductControllerTests.java
+            └── resources/
+                └── test-data.sql          # Deterministic 15-book seed for @Sql tests
 ```
 
 ---
@@ -66,7 +69,7 @@ bookstore-app/
 - **Tooling**: `lombok` (optional, configured in `maven-compiler-plugin` annotation processors alongside `spring-boot-configuration-processor`), `spring-boot-devtools`
 - **Testing**:
   - Spring Boot 4 modular test starters: `spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`, `spring-boot-starter-flyway-test`, `spring-boot-starter-validation-test`, `spring-boot-starter-actuator-test`
-  - Integration testing: `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, `testcontainers-postgresql`, `io.rest-assured:rest-assured` (`7.0.0`)
+  - Integration testing: `spring-boot-testcontainers`, `testcontainers-junit-jupiter`, `testcontainers-postgresql`, `io.rest-assured:rest-assured` (`7.0.0`), `io.rest-assured:json-path-gpath` (`7.0.0`)
 
 ---
 
@@ -97,7 +100,7 @@ bookstore-app/
 
 ### Timezone Requirement (`Asia/Kolkata`)
 - PostgreSQL JDBC sends the JVM's default timezone on connection (`SET TimeZone = ...`), which on Windows defaults to `Asia/Calcutta` rather than `Asia/Kolkata`.
-- `CatalogServiceApplication.main`, `TestCatalogServiceApplication.main`, and `CatalogServiceApplicationTests` (via a `static` block) explicitly set:
+- `CatalogServiceApplication.main`, `TestCatalogServiceApplication.main`, and `AbstractIT` (via a `static` block) explicitly set:
   ```java
   TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
   ```
@@ -114,7 +117,8 @@ bookstore-app/
 
 ### Testing Conventions
 - `TestcontainersConfiguration` defines a `@ServiceConnection` `PostgreSQLContainer` using `postgres:16`.
-- `CatalogServiceApplicationTests` imports `TestcontainersConfiguration` and boots the full `@SpringBootTest` context; **Docker must be running** to execute tests.
+- `AbstractIT` is the base class for integration tests (`@SpringBootTest(RANDOM_PORT)`, `@Import(TestcontainersConfiguration.class)`, `Asia/Kolkata` timezone initialization, and `RestAssured.port = port` setup). `CatalogServiceApplicationTests` and `ProductControllerTests` (`@Sql("/test-data.sql")`) extend `AbstractIT`; **Docker must be running** to execute them.
+- `ProductServiceTests` uses Mockito unit tests without Docker.
 - `TestCatalogServiceApplication` allows launching the app locally with Testcontainers without manually starting Docker Compose.
 
 ---
