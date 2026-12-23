@@ -6,6 +6,9 @@ import com.bookstore.catalog.domain.model.dto.Product;
 import com.bookstore.catalog.domain.model.entity.ProductEntity;
 import com.bookstore.catalog.domain.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +42,10 @@ public class ProductService {
                 productsPage.isLast(),
                 productsPage.hasNext(),
                 productsPage.hasPrevious());
+    }
+
+    public Product getProductByCode(String code) {
+        return productRepository.findByCode(code).map(ProductService::toProduct).orElseThrow(ProductNotFoundException::forCode);        
     }
 
     private static Product toProduct(ProductEntity entity) {
