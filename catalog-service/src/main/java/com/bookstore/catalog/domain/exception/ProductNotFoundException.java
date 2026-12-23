@@ -1,3 +1,4 @@
+package com.bookstore.catalog.domain.exception;
 
 public class ProductNotFoundException extends RuntimeException {
     

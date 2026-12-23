@@ -27,15 +27,6 @@ class ProductRepositoryTests {
 
 
     private ProductEntity dummyProduct;
-/*
-    @BeforeEach
-    void setUp() {
-        dummyProduct = new ProductEntity(
-                999L, "P999", "Dummy Product",
-                "This is a dummy product for testing",
-                "https://example.com/p999.jpg", new BigDecimal("9.99"));
-
-     }*/
 
     static {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));

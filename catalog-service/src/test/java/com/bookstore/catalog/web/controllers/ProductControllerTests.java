@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.is;
 
 import com.bookstore.catalog.AbstractIT;
 import io.restassured.http.ContentType;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.jdbc.Sql;
 
@@ -45,5 +46,32 @@ class ProductControllerTests extends AbstractIT {
                 .body("isLast", is(true))
                 .body("hasNext", is(false))
                 .body("hasPrevious", is(true));
+    }
+
+       @Test
+    void shouldGetProductByCode() {
+        given().contentType(ContentType.JSON)
+                .when()
+                .get("/api/products/{productCode}", "P100")
+                .then()
+                .statusCode(200)
+                .body("code", is("P100"))
+                .body("name", is("The Hunger Games"))
+                .body("description", is("Winning will make you famous. Losing means certain death..."))
+                .body("price", is(34.0f));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenProductCodeDoesNotExist() {
+        String invalidCode = "INVALID_CODE";
+
+        given().contentType(ContentType.JSON)
+                .when()
+                .get("/api/products/{productCode}", invalidCode)
+                .then()
+                .statusCode(404)
+                .body("title", is("Product Not Found"))
+                .body("detail", is("Product with code " + invalidCode + " not found."))
+                .body("service", is("catalog-service"));
     }
 }
