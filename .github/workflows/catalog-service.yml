@@ -1,63 +1,130 @@
-# Display name of the workflow shown under the "Actions" tab on GitHub
 name: Catalog Service CI
 
-# Defines WHEN this workflow should automatically trigger
 on:
-  # Trigger 1: Runs when you push commits directly to the specified branches
   push:
+    # Runs verification on develop-dec-26, develop, main, and any feature branch
     branches:
-      - 'main'
-      - 'develop'      
-    # Path filter: In a multi-module repo, only run this pipeline if files
-    # relevant to catalog-service changed (saves CI minutes when editing other services)
+      - '**'
     paths:
       - 'catalog-service/**'
       - 'pom.xml'
       - '.github/workflows/catalog-service.yml'
 
-  # Trigger 2: Runs when someone opens or updates a Pull Request targeting these branches
   pull_request:
     branches:
       - 'main'
-      - 'develop'      
+      - 'develop'
     paths:
       - 'catalog-service/**'
       - 'pom.xml'
       - '.github/workflows/catalog-service.yml'
 
-# A workflow is made of one or more "jobs" that run in parallel by default
-jobs:
-  # Job ID (internal identifier for this job)
-  build-and-test:
-    # Human-readable job name shown in the GitHub Actions UI
-    name: Build & Verify Catalog Service
+# Cancels outdated runs if you push multiple commits quickly to the same branch/PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
-    # Provisions a fresh Ubuntu Linux virtual machine for this job.
-    # Bonus: GitHub's ubuntu-latest image comes with Docker pre-installed and running,
-    # so Testcontainers (PostgreSQL) works automatically without extra setup.
+env:
+  SERVICE_NAME: catalog-service
+  IMAGE_NAME: bookstore-catalog-service
+
+jobs:
+  # =========================================================================
+  # JOB 1: Compile, Format Check (Spotless), Unit & Testcontainers Tests
+  # Runs on ALL branches (develop-dec-26, develop, main) and Pull Requests
+  # =========================================================================
+  verify:
+    name: Build, Format & Test
     runs-on: ubuntu-latest
 
-    # Sequential tasks executed on the Ubuntu runner VM
     steps:
-      # Step 1: Clones your repository code onto the runner VM.
-      # Also fetches the .git folder so git-commit-id-maven-plugin can generate git.properties.
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # Step 2: Installs and configures Java 21 (Amazon Corretto) on the runner
       - name: Set up JDK 21 (Amazon Corretto)
         uses: actions/setup-java@v5
         with:
           java-version: '21'
-          distribution: 'corretto' # Matches your local Amazon Corretto 21 JDK
-          cache: 'maven'           # Caches ~/.m2/repository across runs for faster builds
+          distribution: 'corretto'
+          cache: 'maven'
 
-      # Step 3: Runs the full Maven verification lifecycle for catalog-service
-      # -B                 : Batch (non-interactive) mode; hides noisy download progress bars
-      # verify             : Compiles code -> runs JUnit + Testcontainers tests -> packages JAR -> runs spotless:check
-      # -pl catalog-service: Targets only the catalog-service module (--projects)
-      # -am                : Also builds the root parent POM that catalog-service depends on (--also-make)
-      - name: Build, Format Check & Run Tests
+      - name: Run Maven Verify & Spotless Check
         run: |
-           chmod +x ./mvnw
-           ./mvnw -B verify -pl catalog-service -am
+          chmod +x ./mvnw
+          ./mvnw -B verify -pl ${{ env.SERVICE_NAME }} -am
+
+      # Uploads Surefire XML reports if a test fails so you can inspect errors in GitHub UI
+      - name: Upload Test Reports on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SERVICE_NAME }}-test-reports
+          path: ${{ env.SERVICE_NAME }}/target/surefire-reports/
+
+  # =========================================================================
+  # JOB 2: Build OCI Image (Buildpacks) & Push to Docker Hub
+  # Runs ONLY after 'verify' succeeds AND only on 'develop' or 'main' pushes
+  # =========================================================================
+  build-and-push-docker:
+    name: Build & Push Docker Image
+    needs: verify
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21 (Amazon Corretto)
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'corretto'
+          cache: 'maven'
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build & Push Tagged Image
+        run: |
+          chmod +x ./mvnw
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            IMAGE_TAG="latest"
+          else
+            IMAGE_TAG="develop"
+          fi
+
+          FULL_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${IMAGE_TAG}"
+          echo "Building and pushing ${FULL_IMAGE}..."
+
+          ./mvnw -B -pl ${{ env.SERVICE_NAME }} -am package spring-boot:build-image \
+            -DskipTests \
+            -Dspring-boot.build-image.imageName="${FULL_IMAGE}"
+
+          docker push "${FULL_IMAGE}"
+
+  # =========================================================================
+  # JOB 3: Final Pipeline Status Summary (Useful for GitHub Branch Protection)
+  # =========================================================================
+  ci-status:
+    name: CI Pipeline Gate
+    needs: [verify, build-and-push-docker]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Upstream Job Results
+        run: |
+          echo "verify result: ${{ needs.verify.result }}"
+          echo "build-and-push-docker result: ${{ needs.build-and-push-docker.result }}"
+          if [ "${{ needs.verify.result }}" != "success" ]; then
+            exit 1
+          fi
+          if [ "${{ needs.build-and-push-docker.result }}" == "failure" ]; then
+            exit 1
+          fi

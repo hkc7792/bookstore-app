@@ -1,0 +1,55 @@
+version: '3'
+
+vars:
+  INFRA_DC_FILE: deployment/docker-compose/infra.yml
+  APPS_DC_FILE: deployment/docker-compose/apps.yml
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  build:
+    desc: Build catalog-service Docker image using Cloud Native Buildpacks
+    cmds:
+      - ./mvnw -pl catalog-service -am package spring-boot:build-image -DskipTests -Dspring-boot.build-image.imageName=hkc7792/bookstore-catalog-service
+
+  start_infra:
+    desc: Start only infrastructure containers (Postgres)
+    cmds:
+      - docker compose -f {{.INFRA_DC_FILE}} up -d
+
+  stop_infra:
+    desc: Stop and remove infrastructure containers
+    cmds:
+      - docker compose -f {{.INFRA_DC_FILE}} stop
+      - docker compose -f {{.INFRA_DC_FILE}} rm -f
+
+  start:
+    desc: Build image and start both infra and application containers
+    deps: [build]
+    cmds:
+      - docker compose -f {{.INFRA_DC_FILE}} -f {{.APPS_DC_FILE}} up -d
+
+  stop:
+    desc: Stop and remove both infra and application containers
+    cmds:
+      - docker compose -f {{.INFRA_DC_FILE}} -f {{.APPS_DC_FILE}} stop
+      - docker compose -f {{.INFRA_DC_FILE}} -f {{.APPS_DC_FILE}} rm -f
+
+  restart:
+    desc: Stop, rebuild, and restart the full stack
+    cmds:
+      - task: stop
+      - sleep 3
+      - task: start
+
+  format:
+    desc: Auto-format Java code using Spotless
+    cmds:
+      - ./mvnw spotless:apply
+
+  test:
+    desc: Run full Maven verify (tests + Spotless check)
+    cmds:
+      - ./mvnw -B verify -pl catalog-service -am
