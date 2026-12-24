@@ -1,30 +1,27 @@
 package com.bookstore.catalog.domain.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.bookstore.catalog.domain.model.entity.ProductEntity;
-import org.junit.jupiter.api.BeforeEach;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.jdbc.Sql;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.TimeZone;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 @DataJpaTest(
         properties = {
-                "spring.test.database.replace=none",
-                "spring.datasource.url=jdbc:tc:postgresql:16:///db",
+            "spring.test.database.replace=none",
+            "spring.datasource.url=jdbc:tc:postgresql:16:///db",
         })
 @Sql("/test-data.sql")
-//@Import(TestcontainersConfiguration.class)
+// @Import(TestcontainersConfiguration.class)
 class ProductRepositoryTests {
 
     @Autowired
     private ProductRepository productRepository;
-
 
     private ProductEntity dummyProduct;
 
@@ -39,7 +36,6 @@ class ProductRepositoryTests {
         List<ProductEntity> products = productRepository.findAll();
         assertThat(products).hasSize(15);
     }
-
 
     @Test
     void shouldGetProductByCode() {

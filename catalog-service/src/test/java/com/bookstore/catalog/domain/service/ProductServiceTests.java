@@ -15,7 +15,6 @@ import com.bookstore.catalog.domain.repository.ProductRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -101,6 +100,4 @@ class ProductServiceTests {
 
         verify(productRepository).findByCode(invalidCode);
     }
-
-
 }
