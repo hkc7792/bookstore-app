@@ -7,8 +7,7 @@ on:
   push:
     branches:
       - 'main'
-      - 'develop*'
-      - 'feature/**' # Triggers automatically when you push to any feature branch
+      - 'develop'      
     # Path filter: In a multi-module repo, only run this pipeline if files
     # relevant to catalog-service changed (saves CI minutes when editing other services)
     paths:
@@ -20,8 +19,7 @@ on:
   pull_request:
     branches:
       - 'main'
-      - 'develop*'
-      - 'feature/**'# Triggers automatically when you open a PR targeting any feature branch
+      - 'develop'      
     paths:
       - 'catalog-service/**'
       - 'pom.xml'
