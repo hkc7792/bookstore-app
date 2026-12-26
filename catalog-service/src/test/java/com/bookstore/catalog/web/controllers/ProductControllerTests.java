@@ -6,7 +6,6 @@ import static org.hamcrest.Matchers.is;
 
 import com.bookstore.catalog.AbstractIT;
 import io.restassured.http.ContentType;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.jdbc.Sql;
 
@@ -48,7 +47,7 @@ class ProductControllerTests extends AbstractIT {
                 .body("hasPrevious", is(true));
     }
 
-       @Test
+    @Test
     void shouldGetProductByCode() {
         given().contentType(ContentType.JSON)
                 .when()

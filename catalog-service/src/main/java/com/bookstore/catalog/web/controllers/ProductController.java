@@ -20,7 +20,7 @@ public class ProductController {
     }
 
     @GetMapping("/{productCode}")
-    public  ResponseEntity<Product> getProductByCode(@PathVariable String productCode) {
-       return  ResponseEntity.ok(productService.getProductByCode(productCode));
+    public ResponseEntity<Product> getProductByCode(@PathVariable String productCode) {
+        return ResponseEntity.ok(productService.getProductByCode(productCode));
     }
 }

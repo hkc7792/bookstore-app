@@ -26,6 +26,10 @@
         <url/>
     </scm>
 
+    <properties>
+        <docker.image.name>hkc7792/bookstore-${project.artifactId}</docker.image.name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -140,7 +144,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <image>
-                        <name>hkc7792/${project.artifactId}:${project.version}</name>
+                        <name>${docker.image.name}</name>
                     </image>
                 </configuration>
             </plugin>

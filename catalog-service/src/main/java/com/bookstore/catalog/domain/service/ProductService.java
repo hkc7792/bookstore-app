@@ -1,13 +1,12 @@
 package com.bookstore.catalog.domain.service;
 
 import com.bookstore.catalog.config.ApplicationProperties;
+import com.bookstore.catalog.domain.exception.ProductNotFoundException;
 import com.bookstore.catalog.domain.model.dto.PagedResult;
 import com.bookstore.catalog.domain.model.dto.Product;
 import com.bookstore.catalog.domain.model.entity.ProductEntity;
 import com.bookstore.catalog.domain.repository.ProductRepository;
-import com.bookstore.catalog.domain.exception.ProductNotFoundException;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -44,7 +43,10 @@ public class ProductService {
     }
 
     public Product getProductByCode(String code) {
-        return productRepository.findByCode(code).map(ProductService::toProduct).orElseThrow(() -> ProductNotFoundException.forCode(code));
+        return productRepository
+                .findByCode(code)
+                .map(ProductService::toProduct)
+                .orElseThrow(() -> ProductNotFoundException.forCode(code));
     }
 
     private static Product toProduct(ProductEntity entity) {
