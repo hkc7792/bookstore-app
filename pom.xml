@@ -29,7 +29,28 @@
 
     <modules>
         <module>catalog-service</module>
+        <module>order-service</module>
     </modules>
+
+    <dependencyManagement>
+    <dependencies>
+        <!-- Manages Spring Cloud & Resilience4j versions for Spring Boot 4.x -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-dependencies</artifactId>
+            <version>${spring-cloud.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+
+        <!-- Manages Swagger / OpenAPI UI version across all microservices -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
 
     <build>
         <pluginManagement>
