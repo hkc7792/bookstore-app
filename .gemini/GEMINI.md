@@ -43,7 +43,7 @@ bookstore-app/
         │   └── resources/
         │       ├── application.yml        # Port 8081, DB env vars, JPA validate, Actuator config
         │       └── db/migration/
-        │           ├── V1__create_products_table.sql
+        │           ├── V1__create_order_tables.sql
         │           └── V2__add_books_data.sql
         └── test/
             ├── java/com/bookstore/catalog/
@@ -93,7 +93,7 @@ bookstore-app/
 - **Local Docker Compose** (`deployment/docker-compose/infra.yml`, project `bookstore-infra`):
   - `catalog-db` (`postgres:16`), port `15432:5432`, user/password/db `postgres`, 512M memory limit, persistent volume `catalog_db_data`.
 - **Flyway Migrations**:
-  - `V1__create_products_table.sql`:
+  - `V1__create_order_tables.sql`:
     - Sequence `product_id_seq` (`start with 1 increment by 50`, matching JPA/Hibernate pooled sequence allocation).
     - Table `products`: `id` (`bigint` PK, default `nextval('product_id_seq')`), `code` (`text` NOT NULL UNIQUE), `name` (`text` NOT NULL), `description` (`text`), `image_url` (`text`), `price` (`numeric` NOT NULL).
   - `V2__add_books_data.sql`: Seeds 15 books (`P100`–`P114`).
