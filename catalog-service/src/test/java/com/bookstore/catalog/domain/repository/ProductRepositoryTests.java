@@ -1,15 +1,16 @@
 package com.bookstore.catalog.domain.repository;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.bookstore.catalog.domain.model.entity.ProductEntity;
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.jdbc.Sql;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.TimeZone;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest(
         properties = {
