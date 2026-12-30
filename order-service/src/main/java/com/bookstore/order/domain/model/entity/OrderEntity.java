@@ -4,9 +4,6 @@ package com.bookstore.order.domain.model.entity;
 import com.bookstore.order.domain.model.Address;
 import com.bookstore.order.domain.model.Customer;
 import com.bookstore.order.domain.model.OrderStatus;
-import com.bookstore.orders.domain.models.Address;
-import com.bookstore.orders.domain.models.Customer;
-import com.bookstore.orders.domain.models.OrderStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,7 +19,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-class OrderEntity {
+public class OrderEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "order_id_generator")
