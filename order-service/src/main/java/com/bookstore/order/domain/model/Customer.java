@@ -1,4 +1,4 @@
-package com.bookstore.order.domain.model.dto;
+package com.bookstore.order.domain.model;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
