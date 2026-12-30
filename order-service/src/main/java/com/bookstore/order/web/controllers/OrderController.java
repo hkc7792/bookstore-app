@@ -1,22 +1,27 @@
 package com.bookstore.order.web.controllers;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.bookstore.order.domain.model.dto.CreateOrderRequest;
+import com.bookstore.order.domain.model.dto.CreateOrderResponse;
+import com.bookstore.order.domain.service.OrderService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/products")
-//@RequiredArgsConstructor
+@RequiredArgsConstructor
+@Slf4j
 public class OrderController {
 
-    /*private final ProductService productService;
+    private final OrderService orderService;
 
-    @GetMapping
-    public PagedResult<Product> getProducts(@RequestParam(name = "page", defaultValue = "1") int pageNo) {
-        return productService.getProducts(pageNo);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    CreateOrderResponse createOrder(@Valid @RequestBody CreateOrderRequest request) {
+        String userName = "siva"; // temporary placeholder until Security/JWT is wired
+        log.info("Creating order for user: {}", userName);
+        return orderService.createOrder(userName, request);
     }
-
-    @GetMapping("/{productCode}")
-    public ResponseEntity<Product> getProductByCode(@PathVariable String productCode) {
-        return ResponseEntity.ok(productService.getProductByCode(productCode));
-    }*/
 }
