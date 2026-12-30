@@ -79,7 +79,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <optional>true</optional>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -157,7 +157,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
+         <!--       <executions>
                     <execution>
                         <id>default-compile</id>
                         <phase>compile</phase>
@@ -192,7 +192,7 @@
                             </annotationProcessorPaths>
                         </configuration>
                     </execution>
-                </executions>
+                </executions>-->
                 <configuration>
                     <annotationProcessorPaths>
                         <path>
