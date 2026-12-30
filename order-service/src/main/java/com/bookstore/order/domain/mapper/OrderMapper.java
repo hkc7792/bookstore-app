@@ -1,20 +1,20 @@
 package com.bookstore.order.domain.mapper;
 
 import com.bookstore.order.domain.model.OrderItem;
+import com.bookstore.order.domain.model.OrderStatus;
 import com.bookstore.order.domain.model.dto.CreateOrderRequest;
 import com.bookstore.order.domain.model.entity.OrderEntity;
 import com.bookstore.order.domain.model.entity.OrderItemEntity;
-import com.bookstore.orders.domain.models.OrderStatus;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-package com.bookstore.orders.domain;
 
-class OrderMapper {
 
-    static OrderEntity convertToEntity(CreateOrderRequest request) {
+public class OrderMapper {
+
+    public static OrderEntity convertToEntity(CreateOrderRequest request) {
         OrderEntity newOrder = new OrderEntity();
         newOrder.setOrderNumber(UUID.randomUUID().toString());
         newOrder.setStatus(OrderStatus.NEW);
