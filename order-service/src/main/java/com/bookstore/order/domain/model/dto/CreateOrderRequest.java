@@ -1,7 +1,5 @@
 package com.bookstore.order.domain.model.dto;
 
-import com.bookstore.order.domain.model.Address;
-import com.bookstore.order.domain.model.Customer;
 import com.bookstore.order.domain.model.OrderItem;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;

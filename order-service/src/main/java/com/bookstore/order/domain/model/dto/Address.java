@@ -1,4 +1,4 @@
-package com.bookstore.order.domain.model;
+package com.bookstore.order.domain.model.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
