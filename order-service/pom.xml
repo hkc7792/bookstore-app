@@ -132,6 +132,12 @@
             <version>7.0.0</version>
             <scope>test</scope>
         </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -156,7 +162,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
+               <!-- <executions>
                     <execution>
                         <id>default-compile</id>
                         <phase>compile</phase>
@@ -191,7 +197,7 @@
                             </annotationProcessorPaths>
                         </configuration>
                     </execution>
-                </executions>
+                </executions>-->
                 <configuration>
                     <annotationProcessorPaths>
                         <path>
